@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>칭찬 마스터 ⭐</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --pink: #ff85a1; --pink-light: #ffb3c6; --pink-bg: #fff0f4;
+      --mint: #3dbf96; --mint-light: #9de5cc; --mint-bg: #f0fff8;
+      --yellow: #ffbe0b; --yellow-light: #ffd670; --yellow-bg: #fffbee;
+      --rare: #5b8dee; --rare-bg: #eef3ff;
+      --legendary: #f59e0b; --legendary-bg: #fffbeb;
+      --text: #333; --muted: #999; --white: #fff;
+      --radius: 20px; --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    }
+
+    body {
+      font-family: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: linear-gradient(150deg, #fff5f8 0%, #fffaf0 50%, #f0fff8 100%);
+      min-height: 100vh;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── Setup ── */
+    #setup-screen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .setup-card {
+      background: #fff; border-radius: 28px; padding: 40px 36px;
+      max-width: 440px; width: 100%; text-align: center;
+      box-shadow: 0 16px 56px rgba(255,133,161,0.18), 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .setup-icon {
+      font-size: 3.8rem; display: block; margin-bottom: 12px;
+      animation: floatBounce 3s ease-in-out infinite;
+    }
+    @keyframes floatBounce {
+      0%,100% { transform: translateY(0) rotate(-3deg); }
+      50%     { transform: translateY(-10px) rotate(3deg); }
+    }
+    .setup-title {
+      font-size: 1.8rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 4px;
+    }
+    .setup-sub { color: var(--muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 26px; }
+
+    .input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .input-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+    }
+    .input-avatar.a1 { background: var(--pink-bg); }
+    .input-avatar.a2 { background: var(--mint-bg); }
+    .name-input {
+      flex: 1; padding: 12px 16px; border: 2px solid #eee; border-radius: 13px;
+      font-size: 1rem; outline: none; font-family: inherit; transition: border-color .25s, box-shadow .25s;
+    }
+    .name-input:focus { border-color: var(--pink-light); box-shadow: 0 0 0 4px rgba(255,179,198,0.15); }
+    .name-input.m2:focus { border-color: var(--mint-light); box-shadow: 0 0 0 4px rgba(157,229,204,0.18); }
+
+    .mode-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-align: left; margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .5px; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .mode-btn {
+      padding: 14px 10px; border: 2px solid #eee; border-radius: 14px;
+      background: #fafafa; cursor: pointer; font-family: inherit; transition: all .2s; text-align: center;
+    }
+    .mode-btn:hover { border-color: var(--pink-light); background: var(--pink-bg); }
+    .mode-btn.selected { border-color: var(--pink); background: var(--pink-bg); }
+    .mode-btn-icon { font-size: 1.8rem; display: block; margin-bottom: 5px; }
+    .mode-btn-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .mode-btn-desc { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    .start-btn {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      color: #fff; border: none; border-radius: 14px; font-size: 1.05rem;
+      font-weight: 700; cursor: pointer; font-family: inherit;
+      box-shadow: 0 6px 22px rgba(255,133,161,0.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .start-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(255,133,161,0.5); }
+
+    /* ── Game Screen ── */
+    #game-screen { display: none; max-width: 880px; margin: 0 auto; padding: 14px 14px 80px; }
+
+    .g-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 16px; gap: 8px; }
+    .g-title {
+      font-size: 1.2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--pink), var(--yellow));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; white-space: nowrap;
+    }
+    .reset-btn {
+      background: none; border: 1.5px solid #ddd; color: var(--muted);
+      padding: 7px 13px; border-radius: 20px; cursor: pointer;
+      font-size: 0.76rem; font-family: inherit; transition: border-color .2s, color .2s; white-space: nowrap;
+    }
+    .reset-btn:hover { border-color: var(--pink-light); color: var(--pink); }
+
+    /* Battle timer */
+    .battle-timer { display: none; align-items: center; gap: 10px; flex: 1; justify-content: center; }
+    .battle-timer.visible { display: flex; }
+    .timer-ring { position: relative; width: 52px; height: 52px; }
+    .timer-svg { transform: rotate(-90deg); width: 52px; height: 52px; }
+    .timer-track { fill: none; stroke: #f0f0f0; stroke-width: 4; }
+    .timer-bar { fill: none; stroke: var(--pink); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+    .timer-bar.urgent { stroke: #ef4444; }
+    .timer-num {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; font-weight: 800; color: var(--pink);
+    }
+    .timer-num.urgent { color: #ef4444; }
+    .battle-info { text-align: center; }
+    .battle-round-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .battle-round-num { font-size: 1rem; font-weight: 800; }
+
+    /* Player panels */
+    .player-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .p-panel {
+      background: #fff; border-radius: var(--radius); padding: 15px 13px 12px;
+      box-shadow: var(--shadow); position: relative; overflow: hidden;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .p-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .p-panel.pp1::before { background: linear-gradient(90deg, var(--pink), var(--yellow-light)); }
+    .p-panel.pp2::before { background: linear-gradient(90deg, var(--mint), var(--mint-light)); }
+    .p-panel.active-panel { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.11); }
+
+    .p-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .p-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+    .pp1 .p-avatar { background: var(--pink-bg); }
+    .pp2 .p-avatar { background: var(--mint-bg); }
+    .p-meta { flex: 1; min-width: 0; }
+    .p-name { font-size: 0.95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-level { font-size: 0.67rem; padding: 2px 7px; border-radius: 8px; display: inline-block; margin-top: 2px; }
+    .pp1 .p-level { background: var(--pink-bg); color: var(--pink); }
+    .pp2 .p-level { background: var(--mint-bg); color: var(--mint); }
+    .p-score { text-align: right; flex-shrink: 0; }
+    .p-pts { font-size: 1.6rem; font-weight: 800; line-height: 1; display: block; }
+    .pp1 .p-pts { color: var(--pink); }
+    .pp2 .p-pts { color: var(--mint); }
+    .p-pts-label { font-size: 0.62rem; color: var(--muted); }
+
+    .streak-badge {
+      display: none; align-items: center; gap: 3px;
+      background: linear-gradient(135deg, #ff9a44, #fc6076); color: #fff;
+      font-size: 0.67rem; font-weight: 700; padding: 2px 7px; border-radius: 9px; margin-top: 3px;
+    }
+    .streak-badge.show { display: inline-flex; }
+
+    .progress-wrap { margin-top: 6px; }
+    .progress-track { height: 4px; background: #f0f0f0; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 3px; transition: width .7s cubic-bezier(.4,0,.2,1); }
+    .pp1 .progress-fill { background: linear-gradient(90deg, var(--pink-light), var(--pink)); }
+    .pp2 .progress-fill { background: linear-gradient(90deg, var(--mint-light), var(--mint)); }
+
+    .p-achievements { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+    .p-badge { font-size: 0.9rem; opacity: .25; transition: opacity .3s, transform .3s; cursor: default; }
+    .p-badge.unlocked { opacity: 1; }
+    .p-badge.pop { animation: badgePop .5s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes badgePop { from { transform: scale(0); } to { transform: scale(1); } }
+
+    /* Card area */
+    .card-area { background: #fff; border-radius: var(--radius); padding: 18px 16px 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+
+    .cat-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .cat-tab {
+      padding: 6px 13px; border: 1.5px solid #eee; border-radius: 30px;
+      background: #fafafa; cursor: pointer; font-size: 0.78rem; font-weight: 600;
+      color: var(--muted); font-family: inherit; transition: all .2s;
+    }
+    .cat-tab:hover, .cat-tab.active-cat { background: var(--yellow-bg); border-color: var(--yellow); color: #a87800; }
+
+    .turn-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 13px; }
+    .turn-tab {
+      padding: 7px 18px; border: 2px solid #eee; border-radius: 50px;
+      background: #fff; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+      color: var(--muted); font-family: inherit; transition: all .25s;
+    }
+    .turn-tab.on-p1 { background: var(--pink-bg); border-color: var(--pink); color: var(--pink); }
+    .turn-tab.on-p2 { background: var(--mint-bg); border-color: var(--mint); color: var(--mint); }
+
+    /* Flip card */
+    .card-stage { perspective: 1200px; max-width: 280px; height: 155px; margin: 0 auto 14px; }
+    .card-flipper { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.4,0,.2,1); }
+    .card-flipper.flipped { transform: rotateY(180deg); }
+    .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+
+    .card-back {
+      background: linear-gradient(135deg, #ffd6e0 0%, #ffe8a0 50%, #c8f4e8 100%);
+      cursor: pointer; font-size: 2.6rem; flex-direction: column; gap: 6px;
+      box-shadow: 0 4px 18px rgba(255,133,161,0.25); transition: transform .15s;
+    }
+    .card-back:hover { transform: scale(1.03); }
+    .card-back::after { content: ''; position: absolute; inset: 8px; border: 2px dashed rgba(255,255,255,0.65); border-radius: 10px; }
+    .card-back-hint { font-size: 0.7rem; color: rgba(100,80,80,0.6); font-weight: 600; position: absolute; bottom: 15px; }
+
+    .card-front { transform: rotateY(180deg); padding: 13px; flex-direction: column; position: relative; }
+    .card-front.cf-p1 { background: linear-gradient(135deg, #fff0f5, #fffbee); }
+    .card-front.cf-p2 { background: linear-gradient(135deg, #f0fff9, #f0faff); }
+    .card-front.rarity-common   { border: 2px solid #e0e0e0; }
+    .card-front.rarity-rare     { border: 2px solid var(--rare); box-shadow: 0 0 12px rgba(91,141,238,0.3); }
+    .card-front.rarity-legendary { border: 2px solid var(--legendary); animation: legendaryPulse 2s ease-in-out infinite; }
+    @keyframes legendaryPulse {
+      0%,100% { box-shadow: 0 0 14px rgba(245,158,11,0.4); }
+      50%     { box-shadow: 0 0 28px rgba(245,158,11,0.65); }
+    }
+
+    .rarity-tag {
+      position: absolute; top: 8px; right: 8px;
+      font-size: 0.58rem; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      text-transform: uppercase; letter-spacing: .3px;
+    }
+    .rarity-tag.common    { background: #f0f0f0; color: #888; }
+    .rarity-tag.rare      { background: var(--rare-bg); color: var(--rare); }
+    .rarity-tag.legendary { background: var(--legendary-bg); color: var(--legendary); }
+
+    .card-deco { font-size: 1rem; margin-bottom: 5px; }
+    .card-text { font-size: 0.93rem; font-weight: 700; color: var(--text); line-height: 1.5; text-align: center; }
+    .card-pts-info { font-size: 0.67rem; color: var(--muted); margin-top: 7px; }
+
+    .timeout-warning { text-align: center; margin-top: 7px; font-size: 0.8rem; font-weight: 600; color: #ef4444; animation: blink .5s ease infinite; display: none; }
+    .timeout-warning.show { display: block; }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+    .action-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .btn { padding: 11px 20px; border: none; border-radius: 50px; font-size: 0.88rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: transform .2s, box-shadow .2s, opacity .2s; }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; }
+    .btn-draw    { background: linear-gradient(135deg, var(--yellow-light), var(--yellow)); color: #6b4a00; box-shadow: 0 4px 12px rgba(255,190,11,0.3); }
+    .btn-send-p1 { background: linear-gradient(135deg, var(--pink), #e8618a); color: #fff; box-shadow: 0 4px 12px rgba(255,133,161,0.4); }
+    .btn-send-p2 { background: linear-gradient(135deg, var(--mint), #29b37d); color: #fff; box-shadow: 0 4px 12px rgba(61,191,150,0.4); }
+
+    /* Inbox */
+    .inbox-area { background: #fff; border-radius: var(--radius); padding: 18px 15px; box-shadow: var(--shadow); }
+    .inbox-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+    .inbox-hd-title { font-size: 0.95rem; font-weight: 700; }
+    .inbox-hd-count { font-size: 0.72rem; color: var(--muted); }
+    .inbox-tabs { display: flex; gap: 8px; margin-bottom: 11px; }
+    .inbox-tab {
+      padding: 6px 14px; border: 1.5px solid #eee; border-radius: 20px; background: #fff;
+      cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--muted);
+      font-family: inherit; transition: all .2s; position: relative;
+    }
+    .inbox-tab.it-p1 { background: var(--pink-bg); border-color: var(--pink-light); color: var(--pink); }
+    .inbox-tab.it-p2 { background: var(--mint-bg); border-color: var(--mint-light); color: var(--mint); }
+    .inbox-badge {
+      position: absolute; top: -5px; right: -5px; background: var(--pink); color: #fff;
+      font-size: 0.58rem; width: 16px; height: 16px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    .inbox-list { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .inbox-list::-webkit-scrollbar { width: 4px; }
+    .inbox-list::-webkit-scrollbar-thumb { background: #eee; border-radius: 2px; }
+    .inbox-empty { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 0.85rem; line-height: 1.7; }
+    .inbox-item { border-radius: 12px; padding: 10px 12px; border-left: 3px solid transparent; animation: fadeUp .3s ease; }
+    .inbox-item.ip1 { background: var(--pink-bg); border-left-color: var(--pink-light); }
+    .inbox-item.ip2 { background: var(--mint-bg); border-left-color: var(--mint-light); }
+    .inbox-item.rarity-rare      { border-left-color: var(--rare); }
+    .inbox-item.rarity-legendary { border-left-color: var(--legendary); }
+    .inbox-meta { font-size: 0.68rem; color: var(--muted); margin-bottom: 3px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .inbox-rarity { font-size: 0.58rem; font-weight: 700; padding: 1px 5px; border-radius: 5px; }
+    .inbox-rarity.rare      { background: var(--rare-bg); color: var(--rare); }
+    .inbox-rarity.legendary { background: var(--legendary-bg); color: var(--legendary); }
+    .inbox-text { font-size: 0.9rem; font-weight: 600; color: var(--text); line-height: 1.4; margin-bottom: 8px; }
+    .reaction-row { display: flex; gap: 4px; flex-wrap: wrap; }
+    .reaction-btn {
+      padding: 3px 8px; border: 1.5px solid #e8e8e8; border-radius: 12px; background: #fff;
+      cursor: pointer; font-size: 0.78rem; font-family: inherit; transition: all .15s;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .reaction-btn:hover { background: #f5f5f5; transform: scale(1.1); }
+    .reaction-btn.reacted { border-color: var(--pink-light); background: var(--pink-bg); }
+    .reaction-count { font-size: 0.63rem; color: var(--muted); font-weight: 600; }
+
+    /* Animations */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes ptsBounce { 0% { transform: scale(1); } 40% { transform: scale(1.4); } 100% { transform: scale(1); } }
+    .pts-bounce { animation: ptsBounce .4s ease; }
+    @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-50px); opacity: 0; } }
+    .float-txt { position: fixed; font-size: 1rem; font-weight: 800; pointer-events: none; z-index: 9000; animation: floatUp 1s ease forwards; }
+    .particle { position: fixed; pointer-events: none; z-index: 9999; animation: particleGo 1.4s ease-out forwards; }
+    @keyframes particleGo { 0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; } 100% { transform: translate(var(--px),var(--py)) scale(.2) rotate(var(--pr)); opacity: 0; } }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(40,40,40,0.9); backdrop-filter: blur(8px);
+      color: #fff; padding: 10px 20px; border-radius: 40px; font-size: 0.84rem;
+      z-index: 10000; transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+      max-width: 90vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(5px);
+      z-index: 9500; display: flex; align-items: center; justify-content: center;
+      animation: fadeIn .3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal-card {
+      background: #fff; border-radius: 24px; padding: 36px 30px;
+      text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: popIn .4s cubic-bezier(.34,1.56,.64,1); max-width: 340px; width: 90%;
+    }
+    @keyframes popIn { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-emoji { font-size: 3.5rem; display: block; margin-bottom: 10px; }
+    .modal-title { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
+    .modal-sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+    .modal-btn {
+      background: linear-gradient(135deg, var(--pink), var(--yellow)); color: #fff;
+      border: none; padding: 11px 30px; border-radius: 50px; font-size: 0.92rem;
+      font-weight: 700; cursor: pointer; font-family: inherit; transition: transform .2s;
+    }
+    .modal-btn:hover { transform: translateY(-2px); }
+    .battle-scores { display: flex; gap: 24px; justify-content: center; margin-bottom: 18px; }
+    .bs-item { text-align: center; }
+    .bs-name { font-size: 0.8rem; color: var(--muted); margin-bottom: 2px; }
+    .bs-pts { font-size: 1.6rem; font-weight: 800; color: var(--text); }
+    .bs-pts.winner { color: var(--yellow); }
+
+    /* GO animation */
+    .go-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9800; display: flex; align-items: center; justify-content: center; animation: goFade .8s ease 1.1s forwards; }
+    @keyframes goFade { to { opacity: 0; pointer-events: none; } }
+    .go-text { font-size: 5rem; font-weight: 900; color: #fff; animation: goPop .5s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes goPop { from { transform: scale(0); } to { transform: scale(1); } }
+
+    /* Achievement notification */
+    .achieve-notif {
+      position: fixed; top: 18px; left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #fff; border-radius: 16px; padding: 11px 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12); font-size: 0.84rem; font-weight: 700;
+      z-index: 10001; display: flex; align-items: center; gap: 8px;
+      transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+      max-width: 88vw; border: 2px solid var(--yellow-light);
+    }
+    .achieve-notif.show { transform: translateX(-50%) translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 540px) {
+      .setup-card { padding: 28px 20px 24px; }
+      .p-panel { padding: 12px 10px 10px; }
+      .p-pts { font-size: 1.35rem; }
+      .card-stage { height: 142px; }
+      .btn { padding: 10px 14px; font-size: 0.83rem; }
+      .cat-tab { padding: 5px 10px; font-size: 0.74rem; }
+    }
+    @media (max-width: 360px) {
+      .player-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ SETUP ═══ -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <span class="setup-icon">⭐</span>
+    <h1 class="setup-title">칭찬 마스터</h1>
+    <p class="setup-sub">레어 카드를 뽑고 따뜻한 칭찬을 전해요<br>전설 카드가 나올지도 몰라요!</p>
+
+    <div class="input-row">
+      <div class="input-avatar a1">🌸</div>
+      <input id="inp1" class="name-input" type="text" placeholder="플레이어 1 이름" maxlength="10">
+    </div>
+    <div class="input-row">
+      <div class="input-avatar a2">🌿</div>
+      <input id="inp2" class="name-input m2" type="text" placeholder="플레이어 2 이름" maxlength="10">
+    </div>
+
+    <div class="mode-label">게임 모드</div>
+    <div class="mode-grid">
+      <button class="mode-btn selected" id="mode-free" onclick="selectMode('free')">
+        <span class="mode-btn-icon">🕊️</span>
+        <div class="mode-btn-title">자유 모드</div>
+        <div class="mode-btn-desc">느긋하게 칭찬 교환</div>
+      </button>
+      <button class="mode-btn" id="mode-battle" onclick="selectMode('battle')">
+        <span class="mode-btn-icon">⚔️</span>
+        <div class="mode-btn-title">배틀 모드</div>
+        <div class="mode-btn-desc">20초 안에 보내기!</div>
+      </button>
+    </div>
+
+    <button class="start-btn" onclick="startGame()">✨ 게임 시작하기</button>
+  </div>
+</div>
+
+<!-- ═══ GAME ═══ -->
+<div id="game-screen">
+  <div class="g-header">
+    <span class="g-title">⭐ 칭찬 마스터</span>
+
+    <div class="battle-timer" id="battle-timer">
+      <div class="timer-ring">
+        <svg class="timer-svg" viewBox="0 0 52 52">
+          <circle class="timer-track" cx="26" cy="26" r="22"/>
+          <circle class="timer-bar" id="timer-bar" cx="26" cy="26" r="22"
+            stroke-dasharray="138.23" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timer-num">20</div>
+      </div>
+      <div class="battle-info">
+        <div class="battle-round-label">라운드</div>
+        <div class="battle-round-num" id="battle-round-num">1 / 5</div>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="doReset()">🔄 새 게임</button>
+  </div>
+
+  <div class="player-grid">
+    <div class="p-panel pp1" id="pp1">
+      <div class="p-top">
+        <div class="p-avatar">🌸</div>
+        <div class="p-meta">
+          <div class="p-name" id="pn1">—</div>
+          <span class="p-level" id="pl1">🌱 씨앗</span>
+          <div class="streak-badge" id="streak1">🔥 <span id="streak1-num">0</span>연속</div>
+        </div>
+        <div class="p-score">
+          <span class="p-pts" id="pts1">0</span>
+          <div class="p-pts-label">포인트</div>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" id="pb1" style="width:0%"></div></div></div>
+      <div class="p-achievements" id="ach1"></div>
+    </div>
+
+    <div class="p-panel pp2" id="pp2">
+      <div class="p-top">
+        <div class="p-avatar">🌿</div>
+        <div class="p-meta">
+          <div class="p-name" id="pn2">—</div>
+          <span class="p-level" id="pl2">🌱 씨앗</span>
+          <div class="streak-badge" id="streak2">🔥 <span id="streak2-num">0</span>연속</div>
+        </div>
+        <div class="p-score">
+          <span class="p-pts" id="pts2">0</span>
+          <div class="p-pts-label">포인트</div>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-track"><div class="progress-fill" id="pb2" style="width:0%"></div></div></div>
+      <div class="p-achievements" id="ach2"></div>
+    </div>
+  </div>
+
+  <div class="card-area">
+    <div class="cat-tabs">
+      <button class="cat-tab active-cat" id="cat-all"         onclick="setCategory('all')">🎲 랜덤</button>
+      <button class="cat-tab"            id="cat-ability"     onclick="setCategory('ability')">💪 능력</button>
+      <button class="cat-tab"            id="cat-personality" onclick="setCategory('personality')">😊 성격</button>
+      <button class="cat-tab"            id="cat-effort"      onclick="setCategory('effort')">🔥 노력</button>
+    </div>
+
+    <div class="turn-tabs">
+      <button class="turn-tab on-p1" id="tt1" onclick="setActive(0)">🌸 <span id="tt1-name">P1</span>의 차례</button>
+      <button class="turn-tab"       id="tt2" onclick="setActive(1)">🌿 <span id="tt2-name">P2</span>의 차례</button>
+    </div>
+
+    <div class="card-stage">
+      <div class="card-flipper" id="flipper">
+        <div class="card-face card-back" onclick="drawCard()">
+          💌
+          <span class="card-back-hint">탭해서 뽑기</span>
+        </div>
+        <div class="card-face card-front cf-p1 rarity-common" id="card-front">
+          <span class="rarity-tag common" id="rarity-tag">일반</span>
+          <span class="card-deco" id="card-deco">✨</span>
+          <div class="card-text" id="card-text">카드를 뽑아보세요!</div>
+          <div class="card-pts-info" id="card-pts-info"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeout-warning" id="timeout-warning">⚡ 빨리! 시간이 부족해요!</div>
+
+    <div class="action-row">
+      <button class="btn btn-draw" id="btn-draw" onclick="drawCard()">🎴 카드 뽑기</button>
+      <button class="btn btn-send-p1" id="btn-send" onclick="sendCard()" disabled>
+        💌 <span id="send-label">—에게 보내기</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="inbox-area">
+    <div class="inbox-hd">
+      <span class="inbox-hd-title">📬 칭찬 수신함</span>
+      <span class="inbox-hd-count" id="inbox-count"></span>
+    </div>
+    <div class="inbox-tabs">
+      <button class="inbox-tab it-p1" id="itab1" onclick="switchInbox(0)">
+        🌸 <span id="itab1-name">P1</span>
+        <span class="inbox-badge" id="badge1" style="display:none"></span>
+      </button>
+      <button class="inbox-tab" id="itab2" onclick="switchInbox(1)">
+        🌿 <span id="itab2-name">P2</span>
+        <span class="inbox-badge" id="badge2" style="display:none"></span>
+      </button>
+    </div>
+    <div class="inbox-list" id="inbox-list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast-el"></div>
+<div class="achieve-notif" id="achieve-notif">
+  <span id="achieve-icon">🎉</span>
+  <span id="achieve-text">업적 달성!</span>
+</div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────
+const CARDS = {
+  ability: [
+    "문제를 창의적으로 해결하는 능력이 놀라워요 🎯",
+    "집중력이 정말 대단해요 ⚡",
+    "배우는 속도가 엄청 빠르네요 🚀",
+    "어떤 도전이든 해내는 능력이 있어요 💪",
+    "꼼꼼하고 완벽주의적인 면이 정말 멋져요 🔍",
+    "팀워크 능력이 최고예요 🤝",
+    "발표할 때 자신감이 정말 대단해요 🎤",
+    "아이디어가 항상 기발하고 신선해요 💡",
+    "다재다능한 재능이 정말 부러워요 🌟",
+    "어떤 상황에서도 침착하게 해결하는 능력이 전설이에요 👑",
+  ],
+  personality: [
+    "당신의 따뜻한 마음이 정말 좋아요 🌸",
+    "항상 긍정적인 에너지를 줘서 고마워요 ☀️",
+    "배려심이 정말 넘쳐나요 💕",
+    "웃음이 주변을 환하게 밝혀요 😊",
+    "진심으로 경청해줘서 정말 고마워요 👂",
+    "유머 감각이 정말 최고예요 😄",
+    "솔직하고 진실된 모습이 정말 좋아요 💯",
+    "어떤 사람도 편하게 해주는 마법 같은 사람이에요 ✨",
+    "함께 있으면 세상이 더 따뜻해져요 💗",
+    "이 세상에 당신 같은 사람은 둘도 없어요 💎",
+  ],
+  effort: [
+    "오늘도 최선을 다하는 모습이 멋져요 💪",
+    "포기하지 않는 끈기가 대단해요 🏃",
+    "열심히 노력하는 모습에 감동받았어요 🌟",
+    "꾸준함이 당신의 가장 큰 무기예요 📈",
+    "성장하는 모습이 정말 아름다워요 🌱",
+    "힘든 일도 웃으며 해내는 모습이 존경스러워요 😤",
+    "도전을 두려워하지 않는 용기가 대단해요 🦁",
+    "매일 조금씩 더 나아가는 모습이 감동이에요 🌈",
+    "당신의 노력이 반드시 빛날 거예요 🌺",
+    "당신의 열정은 주변 모든 사람을 움직이는 힘이에요 🔥",
+  ]
+};
+const ALL_CARDS = [...CARDS.ability, ...CARDS.personality, ...CARDS.effort];
+
+const RARITY = {
+  common:    { label: '일반', senderPts: 10, receiverPts: 5 },
+  rare:      { label: '레어', senderPts: 18, receiverPts: 9 },
+  legendary: { label: '전설', senderPts: 30, receiverPts: 15 },
+};
+
+const CARD_DECO = ['✨','💫','🌟','💕','🎀','🌸','💖','🌺','⭐','🎊'];
+
+const LEVELS = [
+  { min: 0,   label: '🌱 씨앗',     emoji: '🌱' },
+  { min: 30,  label: '🌿 새싹',     emoji: '🌿' },
+  { min: 80,  label: '🌸 꽃봉오리', emoji: '🌸' },
+  { min: 150, label: '⭐ 별',       emoji: '⭐' },
+  { min: 250, label: '👑 왕관',     emoji: '👑' },
+  { min: 400, label: '💎 다이아',   emoji: '💎' },
+];
+
+const ACHIEVEMENTS = [
+  { id: 'first',     emoji: '🎉', name: '첫 번째 칭찬',  desc: '처음으로 칭찬을 보냈어요!' },
+  { id: 'five',      emoji: '⭐', name: '칭찬 5개 달성', desc: '칭찬을 5번 보냈어요!' },
+  { id: 'legendary', emoji: '💎', name: '전설 카드 뽑기', desc: '전설 등급 카드를 뽑았어요!' },
+  { id: 'reactor',   emoji: '🤩', name: '반응왕',        desc: '칭찬에 3번 반응했어요!' },
+  { id: 'battle',    emoji: '🏆', name: '배틀 챔피언',   desc: '배틀 모드에서 승리했어요!' },
+];
+
+const REACTIONS = ['❤️', '😍', '🥺', '🤩', '👏'];
+
+// ─── STATE ─────────────────────────────────────────────────
+function freshPlayer(name) {
+  return { name, pts: 0, inbox: [], streak: 0, sentCount: 0, reactCount: 0, achievements: [] };
+}
+
+let G = {
+  players: [freshPlayer(''), freshPlayer('')],
+  active: 0, card: null, inboxTab: 0, mode: 'free', category: 'all',
+  battle: { round: 1, totalRounds: 5, active: false, timer: null, timeLeft: 20 }
+};
+
+// ─── PERSISTENCE ───────────────────────────────────────────
+const SAVE_KEY = 'compliment_master_v1';
+function save() {
+  try {
+    const s = JSON.parse(JSON.stringify(G));
+    s.battle.timer = null;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+  } catch {}
+}
+function loadSave() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (d?.players?.[0]?.name) {
+      G = d;
+      G.battle.timer = null;
+      G.battle.active = false;
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
+// ─── HELPERS ───────────────────────────────────────────────
+function getLevel(pts) {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (pts >= LEVELS[i].min) return LEVELS[i];
+  }
+  return LEVELS[0];
+}
+function getLevelPct(pts) { return Math.min(100, (pts / 400) * 100); }
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function drawRarity() {
+  const r = Math.random() * 100;
+  if (r < 15) return 'legendary';
+  if (r < 45) return 'rare';
+  return 'common';
+}
+function timeStr() { return new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); }
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ─── SETUP ACTIONS ─────────────────────────────────────────
+function selectMode(m) {
+  G.mode = m;
+  document.getElementById('mode-free').classList.toggle('selected', m === 'free');
+  document.getElementById('mode-battle').classList.toggle('selected', m === 'battle');
+}
+
+function setCategory(cat) {
+  G.category = cat;
+  ['all','ability','personality','effort'].forEach(c =>
+    document.getElementById('cat-' + c).classList.toggle('active-cat', c === cat)
+  );
+}
+
+// ─── START GAME ────────────────────────────────────────────
+function startGame() {
+  const n1 = document.getElementById('inp1').value.trim() || '다니엘';
+  const n2 = document.getElementById('inp2').value.trim() || '수진';
+  G = {
+    players: [freshPlayer(n1), freshPlayer(n2)],
+    active: 0, card: null, inboxTab: 0, mode: G.mode, category: 'all',
+    battle: { round: 1, totalRounds: 5, active: false, timer: null, timeLeft: 20 }
+  };
+  save();
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  setCategory('all');
+  if (G.mode === 'battle') {
+    document.getElementById('battle-timer').classList.add('visible');
+  }
+  render();
+  if (G.mode === 'battle') setTimeout(() => showGoAnim(startBattleTurn), 400);
+}
+
+// ─── TURN ──────────────────────────────────────────────────
+function setActive(i) {
+  if (G.mode === 'battle' && G.battle.active) {
+    showToast('⚔️ 배틀 중에는 순서를 바꿀 수 없어요!');
+    return;
+  }
+  G.players[G.active].streak = 0;
+  G.active = i;
+  G.card = null;
+  save();
+  render();
+}
+
+// ─── DRAW CARD ─────────────────────────────────────────────
+function drawCard() {
+  const pool = G.category === 'all' ? ALL_CARDS : (CARDS[G.category] || ALL_CARDS);
+  const rarity = drawRarity();
+  const text = rand(pool);
+  G.card = { text, rarity };
+  save();
+
+  if (rarity === 'legendary') checkAchieve(G.active, 'legendary');
+
+  const flipper = document.getElementById('flipper');
+  flipper.classList.remove('flipped');
+  setTimeout(() => {
+    updateCardFront();
+    document.getElementById('btn-draw').textContent = '🔄 다시 뽑기';
+    document.getElementById('btn-send').disabled = false;
+    flipper.classList.add('flipped');
+  }, 30);
+}
+
+function updateCardFront() {
+  if (!G.card) return;
+  const { text, rarity } = G.card;
+  const cfg = RARITY[rarity];
+  const cf = document.getElementById('card-front');
+  cf.className = `card-face card-front ${G.active === 0 ? 'cf-p1' : 'cf-p2'} rarity-${rarity}`;
+  document.getElementById('rarity-tag').textContent = cfg.label;
+  document.getElementById('rarity-tag').className = `rarity-tag ${rarity}`;
+  document.getElementById('card-text').textContent = text;
+  document.getElementById('card-deco').textContent = rand(CARD_DECO);
+  document.getElementById('card-pts-info').textContent = `보내기 +${cfg.senderPts}pt · 받기 +${cfg.receiverPts}pt`;
+}
+
+// ─── SEND CARD ─────────────────────────────────────────────
+function sendCard() {
+  if (!G.card) return;
+  const si = G.active, ri = 1 - si;
+  const sender = G.players[si], receiver = G.players[ri];
+  const { text, rarity } = G.card;
+  const cfg = RARITY[rarity];
+  const prevLS = getLevel(sender.pts).label;
+  const prevLR = getLevel(receiver.pts).label;
+
+  sender.streak++;
+  const streakBonus = sender.streak >= 3 ? (sender.streak - 2) * 2 : 0;
+  sender.pts += cfg.senderPts + streakBonus;
+  receiver.pts += cfg.receiverPts;
+  sender.sentCount++;
+
+  receiver.inbox.unshift({ id: Date.now(), from: sender.name, text, rarity, time: timeStr(), reactions: {} });
+
+  G.card = null;
+  G.inboxTab = ri;
+  save();
+
+  launchParticles(rarity);
+  floatPts(si, `+${cfg.senderPts + streakBonus}`, si === 0 ? '#ff85a1' : '#3dbf96');
+  floatPts(ri, `+${cfg.receiverPts}`, ri === 0 ? '#ff85a1' : '#3dbf96');
+
+  const rarityLabel = rarity === 'legendary' ? ' ⚡전설!' : rarity === 'rare' ? ' ✨레어!' : '';
+  showToast(`💌 ${sender.name} → ${receiver.name}${rarityLabel} "${text.slice(0, 14)}…"`);
+
+  setTimeout(() => {
+    render();
+    bouncePts(si); bouncePts(ri);
+    if (getLevel(sender.pts).label !== prevLS) showLevelUpModal(sender.name, getLevel(sender.pts).label);
+    else if (getLevel(receiver.pts).label !== prevLR) showLevelUpModal(receiver.name, getLevel(receiver.pts).label);
+    checkAchieve(si, 'first');
+    if (sender.sentCount >= 5) checkAchieve(si, 'five');
+    if (sender.streak >= 3) showToast(`🔥 ${sender.name} 연속 ${sender.streak}번! 보너스 +${streakBonus}pt`);
+  }, 250);
+
+  if (G.mode === 'battle') {
+    stopTimer();
+    document.getElementById('timeout-warning').classList.remove('show');
+    document.getElementById('timer-num').classList.remove('urgent');
+    document.getElementById('timer-bar').classList.remove('urgent');
+    setTimeout(advanceBattle, 800);
+  }
+}
+
+// ─── INBOX / REACTIONS ─────────────────────────────────────
+function switchInbox(i) {
+  G.inboxTab = i;
+  renderInbox();
+}
+
+function reactToMessage(msgId, emoji) {
+  const p = G.players[G.inboxTab];
+  const msg = p.inbox.find(m => m.id === msgId);
+  if (!msg) return;
+  if (!msg.reactions) msg.reactions = {};
+  const alreadyReacted = Object.values(msg.reactions).some(r => Array.isArray(r) && r.includes('me'));
+  if (alreadyReacted) { showToast('이미 반응했어요 😊'); return; }
+  if (!msg.reactions[emoji]) msg.reactions[emoji] = [];
+  msg.reactions[emoji].push('me');
+  G.players[G.inboxTab].pts += 2;
+  G.players[G.inboxTab].reactCount++;
+  floatPts(G.inboxTab, '+2', G.inboxTab === 0 ? '#ff85a1' : '#3dbf96');
+  bouncePts(G.inboxTab);
+  if (G.players[G.inboxTab].reactCount >= 3) checkAchieve(G.inboxTab, 'reactor');
+  save();
+  renderInbox();
+  render();
+}
+
+// ─── RESET ─────────────────────────────────────────────────
+function doReset() {
+  if (!confirm('게임을 새로 시작할까요?\n모든 점수와 칭찬이 초기화됩니다.')) return;
+  stopTimer();
+  localStorage.removeItem(SAVE_KEY);
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  document.getElementById('battle-timer').classList.remove('visible');
+  document.getElementById('inp1').value = '';
+  document.getElementById('inp2').value = '';
+  selectMode('free');
+}
+
+// ─── BATTLE MODE ───────────────────────────────────────────
+function startBattleTurn() {
+  G.battle.active = true;
+  G.battle.timeLeft = 20;
+  setTimerDisplay(20);
+  document.getElementById('timeout-warning').classList.remove('show');
+
+  G.battle.timer = setInterval(() => {
+    G.battle.timeLeft--;
+    setTimerDisplay(G.battle.timeLeft);
+    if (G.battle.timeLeft <= 5) {
+      document.getElementById('timeout-warning').classList.add('show');
+      document.getElementById('timer-num').classList.add('urgent');
+      document.getElementById('timer-bar').classList.add('urgent');
+    }
+    if (G.battle.timeLeft <= 0) {
+      stopTimer();
+      document.getElementById('timeout-warning').classList.remove('show');
+      document.getElementById('timer-num').classList.remove('urgent');
+      document.getElementById('timer-bar').classList.remove('urgent');
+      const ri = 1 - G.active;
+      G.players[ri].pts += 5;
+      floatPts(ri, '+5 ⏰', ri === 0 ? '#ff85a1' : '#3dbf96');
+      bouncePts(ri);
+      showToast(`⏰ 시간 초과! ${G.players[ri].name}에게 +5pt`);
+      G.card = null;
+      setTimeout(() => { render(); advanceBattle(); }, 800);
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(G.battle.timer);
+  G.battle.timer = null;
+  G.battle.active = false;
+}
+
+function setTimerDisplay(t) {
+  const pct = t / 20;
+  document.getElementById('timer-bar').style.strokeDashoffset = 138.23 * (1 - pct);
+  document.getElementById('timer-num').textContent = t;
+}
+
+function advanceBattle() {
+  if (G.battle.round >= G.battle.totalRounds) {
+    endBattle();
+    return;
+  }
+  G.battle.round++;
+  G.players[G.active].streak = 0;
+  G.active = 1 - G.active;
+  G.card = null;
+  save();
+  render();
+  document.getElementById('battle-round-num').textContent = `${G.battle.round} / ${G.battle.totalRounds}`;
+  setTimeout(() => showGoAnim(startBattleTurn), 400);
+}
+
+function endBattle() {
+  stopTimer();
+  const [p1, p2] = G.players;
+  let winner = null;
+  if (p1.pts > p2.pts) winner = p1;
+  else if (p2.pts > p1.pts) winner = p2;
+  if (winner) checkAchieve(winner === p1 ? 0 : 1, 'battle');
+  showBattleModal(p1, p2, winner);
+}
+
+function showGoAnim(cb) {
+  const ov = document.createElement('div');
+  ov.className = 'go-overlay';
+  const txt = document.createElement('div');
+  txt.className = 'go-text';
+  txt.textContent = 'GO! 🔥';
+  ov.appendChild(txt);
+  document.body.appendChild(ov);
+  setTimeout(() => { ov.remove(); if (cb) cb(); }, 1400);
+}
+
+// ─── ACHIEVEMENTS ──────────────────────────────────────────
+function checkAchieve(playerIdx, id) {
+  const p = G.players[playerIdx];
+  if (p.achievements.includes(id)) return;
+  p.achievements.push(id);
+  save();
+  const a = ACHIEVEMENTS.find(x => x.id === id);
+  if (!a) return;
+  const el = document.getElementById('achieve-notif');
+  document.getElementById('achieve-icon').textContent = a.emoji;
+  document.getElementById('achieve-text').textContent = `업적 달성! ${a.name}`;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3200);
+  renderAch(playerIdx);
+}
+
+// ─── RENDER ────────────────────────────────────────────────
+function render() {
+  const [p1, p2] = G.players;
+  ['pn1','tt1-name','itab1-name'].forEach(id => document.getElementById(id).textContent = p1.name);
+  ['pn2','tt2-name','itab2-name'].forEach(id => document.getElementById(id).textContent = p2.name);
+
+  [0, 1].forEach(i => {
+    const p = G.players[i], n = i + 1;
+    document.getElementById(`pts${n}`).textContent = p.pts;
+    document.getElementById(`pl${n}`).textContent = getLevel(p.pts).label;
+    document.getElementById(`pb${n}`).style.width = getLevelPct(p.pts) + '%';
+    const sb = document.getElementById(`streak${n}`);
+    if (p.streak >= 2) { sb.classList.add('show'); document.getElementById(`streak${n}-num`).textContent = p.streak; }
+    else sb.classList.remove('show');
+    const badge = document.getElementById(`badge${n}`);
+    if (p.inbox.length) { badge.style.display = 'flex'; badge.textContent = p.inbox.length; }
+    else badge.style.display = 'none';
+    renderAch(i);
+  });
+
+  document.getElementById('tt1').className = 'turn-tab' + (G.active === 0 ? ' on-p1' : '');
+  document.getElementById('tt2').className = 'turn-tab' + (G.active === 1 ? ' on-p2' : '');
+  document.getElementById('pp1').classList.toggle('active-panel', G.active === 0);
+  document.getElementById('pp2').classList.toggle('active-panel', G.active === 1);
+
+  const sendBtn = document.getElementById('btn-send');
+  sendBtn.className = 'btn ' + (G.active === 0 ? 'btn-send-p1' : 'btn-send-p2');
+  document.getElementById('send-label').textContent = `${G.players[1 - G.active].name}에게 보내기`;
+
+  const flipper = document.getElementById('flipper');
+  if (G.card) {
+    updateCardFront();
+    flipper.classList.add('flipped');
+    document.getElementById('btn-draw').textContent = '🔄 다시 뽑기';
+    sendBtn.disabled = false;
+  } else {
+    flipper.classList.remove('flipped');
+    document.getElementById('btn-draw').textContent = '🎴 카드 뽑기';
+    sendBtn.disabled = true;
+  }
+
+  if (G.mode === 'battle') {
+    document.getElementById('battle-round-num').textContent = `${G.battle.round} / ${G.battle.totalRounds}`;
+  }
+
+  renderInbox();
+}
+
+function renderAch(i) {
+  const p = G.players[i];
+  document.getElementById(`ach${i + 1}`).innerHTML = ACHIEVEMENTS.map(a =>
+    `<span class="p-badge ${p.achievements.includes(a.id) ? 'unlocked' : ''}" title="${a.name}: ${a.desc}">${a.emoji}</span>`
+  ).join('');
+}
+
+function renderInbox() {
+  const p = G.players[G.inboxTab];
+  document.getElementById('itab1').className = 'inbox-tab' + (G.inboxTab === 0 ? ' it-p1' : '');
+  document.getElementById('itab2').className = 'inbox-tab' + (G.inboxTab === 1 ? ' it-p2' : '');
+  document.getElementById('inbox-count').textContent = `총 ${p.inbox.length}개`;
+
+  const list = document.getElementById('inbox-list');
+  if (!p.inbox.length) {
+    list.innerHTML = '<div class="inbox-empty">💌 아직 받은 칭찬이 없어요<br>카드를 뽑아 상대방에게 보내보세요!</div>';
+    return;
+  }
+
+  const cls = G.inboxTab === 0 ? 'ip1' : 'ip2';
+  list.innerHTML = p.inbox.map(item => {
+    const rarBadge = item.rarity && item.rarity !== 'common'
+      ? `<span class="inbox-rarity ${item.rarity}">${RARITY[item.rarity]?.label || ''}</span>` : '';
+    const rxns = REACTIONS.map(e => {
+      const arr = item.reactions?.[e] || [];
+      const reacted = arr.includes('me');
+      return `<button class="reaction-btn ${reacted ? 'reacted' : ''}" onclick="reactToMessage(${item.id},'${e}')">
+        ${e}${arr.length ? `<span class="reaction-count">${arr.length}</span>` : ''}
+      </button>`;
+    }).join('');
+    return `
+      <div class="inbox-item ${cls} ${item.rarity ? 'rarity-' + item.rarity : ''}">
+        <div class="inbox-meta">💌 ${escHtml(item.from)} · ${item.time} ${rarBadge}</div>
+        <div class="inbox-text">${escHtml(item.text)}</div>
+        <div class="reaction-row">${rxns}</div>
+      </div>`;
+  }).join('');
+}
+
+// ─── VISUAL EFFECTS ────────────────────────────────────────
+function launchParticles(rarity) {
+  const emojis = rarity === 'legendary'
+    ? ['👑','💎','⭐','✨','🌟','🏆','💫','🎊']
+    : rarity === 'rare'
+    ? ['💙','⭐','✨','💫','🌟','🎉']
+    : ['❤️','💕','⭐','✨','🌸','💖','🎉'];
+  const count = rarity === 'legendary' ? 28 : rarity === 'rare' ? 22 : 16;
+  const cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('span');
+      el.className = 'particle';
+      el.textContent = rand(emojis);
+      const angle = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 220;
+      el.style.cssText = `left:${cx+(Math.random()-.5)*80}px;top:${cy+(Math.random()-.5)*60}px;--px:${Math.cos(angle)*dist}px;--py:${Math.sin(angle)*dist-60}px;--pr:${(Math.random()-.5)*400}deg;animation-duration:${1+Math.random()*.7}s;font-size:${rarity==='legendary'?'1.6':'1.3'}rem;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2100);
+    }, i * 40);
+  }
+}
+
+function floatPts(idx, text, color) {
+  const el = document.getElementById(`pts${idx + 1}`);
+  const rect = el.getBoundingClientRect();
+  const span = document.createElement('span');
+  span.className = 'float-txt';
+  span.textContent = text;
+  span.style.cssText = `color:${color};left:${rect.left + rect.width/2 - 18}px;top:${rect.top - 4}px;`;
+  document.body.appendChild(span);
+  setTimeout(() => span.remove(), 1100);
+}
+
+function bouncePts(i) {
+  const el = document.getElementById(`pts${i + 1}`);
+  el.classList.remove('pts-bounce');
+  void el.offsetWidth;
+  el.classList.add('pts-bounce');
+  setTimeout(() => el.classList.remove('pts-bounce'), 400);
+}
+
+function showLevelUpModal(name, levelLabel) {
+  const ov = document.createElement('div');
+  ov.className = 'modal-overlay';
+  const lvl = LEVELS.find(l => l.label === levelLabel) || LEVELS[0];
+  ov.innerHTML = `
+    <div class="modal-card">
+      <span class="modal-emoji">${lvl.emoji}</span>
+      <div class="modal-title" style="color:var(--pink)">레벨 업! 🎉</div>
+      <div class="modal-sub">${escHtml(name)}이(가)<br><strong>${levelLabel}</strong>이 되었어요!</div>
+      <button class="modal-btn" onclick="this.closest('.modal-overlay').remove()">와, 대단해! 👏</button>
+    </div>`;
+  document.body.appendChild(ov);
+  launchParticles('rare');
+}
+
+function showBattleModal(p1, p2, winner) {
+  const ov = document.createElement('div');
+  ov.className = 'modal-overlay';
+  const tie = !winner;
+  ov.innerHTML = `
+    <div class="modal-card">
+      <span class="modal-emoji">${tie ? '🤝' : '🏆'}</span>
+      <div class="modal-title" style="color:var(--yellow)">${tie ? '무승부!' : escHtml(winner.name) + ' 승리!'}</div>
+      <div class="modal-sub">${tie ? '두 분 모두 훌륭했어요!' : `${escHtml(winner.name)}님이 배틀에서 승리했어요!`}</div>
+      <div class="battle-scores">
+        <div class="bs-item"><div class="bs-name">${escHtml(p1.name)}</div><div class="bs-pts${winner===p1?' winner':''}">${p1.pts}pt</div></div>
+        <div class="bs-item"><div class="bs-name">${escHtml(p2.name)}</div><div class="bs-pts${winner===p2?' winner':''}">${p2.pts}pt</div></div>
+      </div>
+      <button class="modal-btn" onclick="this.closest('.modal-overlay').remove()">👏 대단해요!</button>
+    </div>`;
+  document.body.appendChild(ov);
+  launchParticles('legendary');
+}
+
+let _toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast-el');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  if (loadSave()) {
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'block';
+    if (G.mode === 'battle') {
+      document.getElementById('battle-timer').classList.add('visible');
+      selectMode('battle');
+    }
+    render();
+    if (G.mode === 'battle') setTimeout(() => showGoAnim(startBattleTurn), 500);
+  }
+  ['inp1','inp2'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
+  });
+});
+</script>
+</body>
+</html>
